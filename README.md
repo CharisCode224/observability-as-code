@@ -388,7 +388,7 @@ MIT License
 
 # Author
 
-## Joshua Sechie-Otsabah
+## Collins Adom Baffour
 
 Platform Reliability Engineer | SRE | Observability Engineering
 
