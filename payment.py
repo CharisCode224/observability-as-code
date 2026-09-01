@@ -52,6 +52,8 @@ def charge_bank():
         headers = {}
         inject(headers)
         response = requests.get(url, headers=headers)
+        span.add_event("Bank API call completed")
+        span.add_event("Bank API response received", {"response.status_code": response.status_code})
         span.set_attribute("http.response.status_code", response.status_code)
         return response
 
