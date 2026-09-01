@@ -1,0 +1,39 @@
+from opentelemetry import trace
+from opentelemetry.sdk.trace import TracerProvider
+from opentelemetry.sdk.trace.export import BatchSpanProcessor, SimpleSpanProcessor, ConsoleSpanExporter
+from opentelemetry.sdk.resources import Resource
+from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter
+def configure_tracing():
+    # 1. Set up the tracer provider (enables SDK instead of default No-Op)
+    resource = Resource.create({"service.name": "payment_service"})
+    trace_provider = TracerProvider(resource=resource)
+    trace.set_tracer_provider(trace_provider)
+       
+    # 2. Configure a processor with a ConsoleSpanExporter
+    exporter = OTLPSpanExporter("http://localhost:4318/v1/traces") 
+    span_processor = BatchSpanProcessor(exporter)
+    trace.get_tracer_provider().add_span_processor(span_processor)
+
+    # 3. Create a tracer
+    return trace.get_tracer("payment.tracer.name")
+     
+tracer = configure_tracing()
+
+@tracer.start_as_current_span("Process Payment")
+def process_payment():
+    validate_payment_details()
+    log_payment_details()
+   
+  
+@tracer.start_as_current_span("Validate Payment Details")
+def validate_payment_details():
+    print("Validating payment details...")
+
+@tracer.start_as_current_span("Log Payment Details")
+def log_payment_details():
+    print("Logging payment details...")
+
+if __name__ == "__main__":
+    
+    with tracer.start_as_current_span("Payment Service") as parent:
+         process_payment()
